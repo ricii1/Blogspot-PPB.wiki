@@ -1,4 +1,8 @@
-Langkah-langkah persiapan "Hello Android"
+Nama: Junathan Richie
+
+NRP: 5025231019
+
+# Langkah-langkah persiapan "Hello Android"
 1. Buka Android Studio 
 <img width="1849" height="1050" alt="image" src="https://github.com/user-attachments/assets/950c3782-3087-4620-b17a-c89dc3d70084" />
 2. Pilih New Project dan Empty Activity
