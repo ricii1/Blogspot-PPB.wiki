@@ -1,3 +1,6 @@
+Nama: Junathan Richie
+NRP: 5025231019
+
 # Eksplorasi Perkembangan Teknologi Mobile
 Beberapa perkembangan teknologi mobile dapat dilihat pada tabel berikut. 
 
