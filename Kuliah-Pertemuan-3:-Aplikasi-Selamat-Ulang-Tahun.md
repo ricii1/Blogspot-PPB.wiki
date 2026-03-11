@@ -5,7 +5,7 @@ NRP : 5025231019
 # Aplikasi Selamat Ulang Tahun
 <img width="920" height="591" alt="image" src="https://github.com/user-attachments/assets/885c1e9c-f737-4dfc-be4f-5895a10a5626" />
 
-Perubahan utama kode ini berada pada bagian file MainActivity.kt seperti berikut
+Perubahan utama kode ini berada pada bagian file [MainActivity.kt](https://github.com/ricii1/Blogspot-PPB/blob/main/HappyBirthday/app/src/main/java/com/example/happybirthday/MainActivity.kt) seperti berikut
 
 ```kt
 package com.example.happybirthday
