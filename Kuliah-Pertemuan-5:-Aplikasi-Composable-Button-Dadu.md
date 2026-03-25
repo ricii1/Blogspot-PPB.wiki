@@ -104,12 +104,13 @@ fun DiceRollerWithImageAndButton(modifier: Modifier = Modifier){
 ```
 
 Beberapa komponen yang digunakan sebagai berikut.
-`mutableStateOf`: Ini adalah cara Jetpack Compose menyimpan data yang bisa berubah-ubah (disebut state). Pada kode di atas, result menyimpan angka dadu (1-6) dan rolling menyimpan status apakah dadu sedang berputar (true/false). Jika nilai ini diubah, Compose akan otomatis memperbarui tampilan UI di layar.
 
-`remember`: Berfungsi untuk "mengingat" nilai dari mutableStateOf di dalam memori. Tanpa remember, setiap kali layar diperbarui (rekomposisi), nilai dadu akan selalu kembali ke angka awal (1) dan animasi akan kacau.
+- `mutableStateOf`: Ini adalah cara Jetpack Compose menyimpan data yang bisa berubah-ubah (disebut state). Pada kode di atas, result menyimpan angka dadu (1-6) dan rolling menyimpan status apakah dadu sedang berputar (true/false). Jika nilai ini diubah, Compose akan otomatis memperbarui tampilan UI di layar.
 
-`Button`: Ini adalah komponen visual berbentuk tombol. Bagian onClick = { ... } adalah blok kode penentu aksi dan segala perintah di dalamnya hanya akan dieksekusi ketika pengguna menekan tombol tersebut.
+- `remember`: Berfungsi untuk "mengingat" nilai dari mutableStateOf di dalam memori. Tanpa remember, setiap kali layar diperbarui (rekomposisi), nilai dadu akan selalu kembali ke angka awal (1) dan animasi akan kacau.
 
-`rememberCoroutineScope` & `scope.launch`: Karena efek animasi putaran dadu membutuhkan waktu tunggu (jeda), diperlukan Coroutine. Fitur ini memungkinkan aplikasi menjalankan tugas delay(80) dan mengacak angka dadu berulang kali di latar belakang tanpa membuat layar aplikasi freeze.
+- `Button`: Ini adalah komponen visual berbentuk tombol. Bagian onClick = { ... } adalah blok kode penentu aksi dan segala perintah di dalamnya hanya akan dieksekusi ketika pengguna menekan tombol tersebut.
 
-`Image` & `painterResource`: Image adalah komponen untuk menampilkan visual ke layar. painterResource berfungsi mengambil file gambar dari dalam folder proyek (misalnya R.drawable.dice_1) secara dinamis berdasarkan nilai result saat ini.
+- `rememberCoroutineScope` & `scope.launch`: Karena efek animasi putaran dadu membutuhkan waktu tunggu (jeda), diperlukan Coroutine. Fitur ini memungkinkan aplikasi menjalankan tugas delay(80) dan mengacak angka dadu berulang kali di latar belakang tanpa membuat layar aplikasi freeze.
+
+- `Image` & `painterResource`: Image adalah komponen untuk menampilkan visual ke layar. painterResource berfungsi mengambil file gambar dari dalam folder proyek (misalnya R.drawable.dice_1) secara dinamis berdasarkan nilai result saat ini.
