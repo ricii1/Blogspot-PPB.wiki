@@ -119,6 +119,10 @@ const val RESET = "\u001B[0m"
 # Program Kalkulator UI
 Program kalkulator dalam bentuk UI mengubah [MainActivity.kt](https://github.com/ricii1/Blogspot-PPB/blob/main/DiceRoller/app/src/main/java/com/example/diceroller/MainActivity.kt) dengan UI dibuat dari fungsi-fungsi composable.
 
+[simplescreenrecorder-2026-04-01_11.49.27.webm](https://github.com/user-attachments/assets/f2ccac79-55b7-439c-b4e9-34a4d45d29b7)
+
+
+
 ```kt
 package com.example.kalkulator
 
