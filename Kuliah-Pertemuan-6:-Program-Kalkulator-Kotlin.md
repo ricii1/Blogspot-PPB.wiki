@@ -4,6 +4,8 @@ NRP : 5025231019
 
 # Program Kalkulator Kotlin
 
+Program dapat diakses di [main.kt berikut](https://github.com/ricii1/Blogspot-PPB/blob/main/KotlinKalkulator/main.kt)
+
 ```kt
 fun main() {
 
