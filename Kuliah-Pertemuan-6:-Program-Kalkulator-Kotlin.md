@@ -72,6 +72,14 @@ fun main() {
 - `.toDouble()`: Mengubah data teks (String) menjadi angka desimal (Double) agar bisa dihitung secara matematis.
 
 - `.lowercase()`: Mengubah teks menjadi huruf kecil semua. Ini berguna agar jika pengguna mengetik "KELUAR" atau "Keluar", program tetap mengenalinya sebagai "keluar".
+- `ANSI color codes`: Mengubah teks menjadi berwarna dengan menggunakan ANSI color codes
+
+```kt
+const val RED = "\u001B[31m"
+const val GREEN = "\u001B[32m"
+const val YELLOW = "\u001B[33m"
+const val RESET = "\u001B[0m"
+```
 
 ### Logika & Alur
 - `val`: Digunakan untuk membuat variabel yang nilainya tetap (tidak bisa diubah setelah diisi).
