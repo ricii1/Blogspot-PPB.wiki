@@ -132,3 +132,11 @@ fun LoginScreenPreview() {
     }
 }
 ```
+
+Beberapa fungsi composable input yang digunakan sebagai berikut: 
+- `OutlinedTextField` : Komponen input teks dengan garis tepi (border).
+> - `value`: Menampilkan teks yang sedang tersimpan di dalam state.
+> - `onValueChange`: Fungsi lambda yang menangkap setiap ketikan pengguna untuk memperbarui variabel state.
+> - `label`: Teks petunjuk yang akan melayang ke atas saat kolom input aktif.
+- `visualTransformation`: Mengubah tampilan teks input secara visual, contohnya `PasswordVisualTransformation()` yang menyembunyikan karakter menjadi titik/bintang.
+- `keyboardOptions`: Mengatur jenis keyboard yang muncul (misalnya `KeyboardType.Password` untuk memunculkan layout keyboard khusus kata sandi).
