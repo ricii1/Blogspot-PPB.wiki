@@ -248,7 +248,7 @@ class MemberRepository(
     fun getMemberProfile(memberId: String): Flow<Member?> =
         memberDao.getMemberById(memberId)
 
-    // Sync eksplisit: ambil data terbaru dari API → simpan ke Room
+    // Sync eksplisit: ambil data terbaru dari API -> simpan ke Room
     suspend fun syncMemberData(memberId: String) = authenticatedCall {
         val token = bearerToken()
         val remoteMember = apiService.getMember(token, memberId)
@@ -473,16 +473,16 @@ Aplikasi ini menggunakan **MVVM (Model-View-ViewModel)** dengan pola Repository 
 
 Alur kerja MVVM pada aplikasi ini:
 
-1. App dibuka → `SessionManager` membaca DataStore
-2. Jika sudah pernah login → `MemberViewModel.restoreSession(memberId)` dipanggil
-3. `_currentMemberId` diisi → `memberProfile` Flow aktif membaca Room
+1. App dibuka -> `SessionManager` membaca DataStore
+2. Jika sudah pernah login -> `MemberViewModel.restoreSession(memberId)` dipanggil
+3. `_currentMemberId` diisi -> `memberProfile` Flow aktif membaca Room
 4. UI menampilkan data dari cache Room secara instan
-5. Repository memanggil `syncMemberData()` → ambil data terbaru dari API → simpan ke Room
-6. Flow di Room berubah → `memberProfile` StateFlow emit → UI recompose otomatis
-7. Pengguna memilih menu → `OrderViewModel.addToCart()` mengupdate `_cart` StateFlow
-8. Pengguna tekan "Pesan Sekarang" → `submitOrder()` → `POST /orders` ke API
-9. Polling dimulai setiap 3 detik → `GET /orders/{id}` → update `_activeOrder`
-10. Status `RECEIVED` → `syncMemberData()` → poin & tier diperbarui di Room → UI update
+5. Repository memanggil `syncMemberData()` -> ambil data terbaru dari API -> simpan ke Room
+6. Flow di Room berubah -> `memberProfile` StateFlow emit -> UI recompose otomatis
+7. Pengguna memilih menu -> `OrderViewModel.addToCart()` mengupdate `_cart` StateFlow
+8. Pengguna tekan "Pesan Sekarang" -> `submitOrder()` -> `POST /orders` ke API
+9. Polling dimulai setiap 3 detik -> `GET /orders/{id}` -> update `_activeOrder`
+10. Status `RECEIVED` -> `syncMemberData()` -> poin & tier diperbarui di Room -> UI update
 
 ### Room Database (Offline-First)
 
@@ -501,7 +501,7 @@ Alur kerja MVVM pada aplikasi ini:
 
 - `interface TeaHouseApiService`: Mendefinisikan semua endpoint REST API menggunakan anotasi Retrofit (`@GET`, `@POST`, `@PATCH`). Setiap fungsi bersifat `suspend` agar dapat dijalankan dalam coroutine.
 - `@Header("Authorization")`: Token Bearer disertakan di setiap request yang memerlukan autentikasi. Token diambil dari `SessionManager` melalui `bearerToken()` di Repository.
-- `kotlinx.serialization` digunakan sebagai converter (bukan Gson), sehingga `@SerialName` digunakan untuk memetakan nama field JSON ke nama property Kotlin yang berbeda (contoh: `"orderId"` dari API → `orderId` di `Transaction`).
+- `kotlinx.serialization` digunakan sebagai converter, sehingga `@SerialName` digunakan untuk memetakan nama field JSON ke nama property Kotlin yang berbeda (contoh: `"orderId"` dari API -> `orderId` di `Transaction`).
 - `authenticatedCall { }`: Wrapper di Repository yang menangkap `HttpException` dengan kode 401 — sesi langsung dihapus dan event `sessionExpiredEvent` dipancarkan ke UI untuk navigasi paksa ke LoginScreen.
 
 ### Kotlin Coroutines & Flow
@@ -540,6 +540,6 @@ Alur kerja MVVM pada aplikasi ini:
 | Order Status — PENDING | Pesanan baru dikirim | Status "Menunggu konfirmasi", tombol "Batalkan Pesanan" |
 | Order Status — PROCESSING | Pesanan sedang dibuat | Status "Sedang diproses", polling berjalan tiap 3 detik |
 | Order Status — RECEIVED | Pesanan selesai | Status "Pesanan Selesai", poin diperbarui, tombol "Lihat Poin" |
-| Riwayat | Ada transaksi | Daftar transaksi dengan poin; tap item → popup detail pesanan (menu apa saja) |
+| Riwayat | Ada transaksi | Daftar transaksi dengan poin; tap item -> popup detail pesanan (menu apa saja) |
 | Akun | Sudah login | Avatar, nama, tier badge berwarna, info email/HP/poin, tombol "Keluar" |
 | Session Expired | Token 401 dari server | Navigasi paksa ke LoginScreen dengan pesan "Sesi berakhir" |
