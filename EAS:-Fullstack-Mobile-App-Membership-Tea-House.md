@@ -3,6 +3,7 @@ Nama : Junathan Richie
 NRP : 5025231019
 
 # Aplikasi Tea House Membership dengan MVVM + Room + Retrofit + Jetpack Compose
+<img width="800" height="2000" alt="Infografis PPB" src="https://github.com/user-attachments/assets/62b741d9-ace3-4eb8-89b3-13de8f9572c9" />
 
 Aplikasi Android untuk sistem membership kedai teh. Pengguna dapat mendaftar, login, memesan menu makanan dan minuman, memantau status pesanan secara real-time, dan melihat riwayat transaksi beserta poin membership. Dibangun menggunakan arsitektur MVVM, Room sebagai database lokal, Retrofit untuk komunikasi ke REST API, dan Jetpack Compose untuk antarmuka pengguna.
 
@@ -12,6 +13,9 @@ Aplikasi Android untuk sistem membership kedai teh. Pengguna dapat mendaftar, lo
 |--------|------|
 | Mobile App (Android) | https://github.com/faithmry/tea-house-membership-app |
 | Backend API (FastAPI) | https://github.com/faithmry/tea-house-backend-api |
+
+## Link PPT
+https://drive.google.com/drive/folders/1WpDs6iqLaBe92qmHgKfgCEu8tE-cYs3g?usp=drive_link
 
 ## Struktur Folder
 
