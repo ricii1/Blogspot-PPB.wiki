@@ -244,7 +244,6 @@ class MemberRepository(
         return response.memberId
     }
 
-    // Membaca hanya dari Room — UI tidak perlu tunggu network
     fun getMemberProfile(memberId: String): Flow<Member?> =
         memberDao.getMemberById(memberId)
 
@@ -401,7 +400,6 @@ fun HomeScreen(
             item { MembershipCard(member) }
 
             stickyHeader {
-                // Tab Minuman / Makanan — tetap terlihat saat scroll
                 CategoryTabsRow(
                     onMinumanClick = { coroutineScope.launch { listState.animateScrollToItem(minumanIndex) } },
                     onMakananClick = { coroutineScope.launch { listState.animateScrollToItem(makananIndex) } }
@@ -467,7 +465,7 @@ Scaffold(
 
 Aplikasi ini menggunakan **MVVM (Model-View-ViewModel)** dengan pola Repository sebagai lapisan tambahan untuk memisahkan sumber data.
 
-- **Model**: Terdiri dari data class (`Member`, `Transaction`, `MenuItem`, `Order`), lapisan akses data lokal (`MemberDao`, `AppDatabase`, `SessionManager`), dan lapisan jaringan (`TeaHouseApiService`, `MemberRepository`). `MemberRepository` adalah satu-satunya titik akses data — ViewModel tidak pernah menyentuh DAO atau API secara langsung.
+- **Model**: Terdiri dari data class (`Member`, `Transaction`, `MenuItem`, `Order`), lapisan akses data lokal (`MemberDao`, `AppDatabase`, `SessionManager`), dan lapisan jaringan (`TeaHouseApiService`, `MemberRepository`). `MemberRepository` adalah satu-satunya titik akses data. ViewModel tidak pernah menyentuh DAO atau API secara langsung.
 - **View**: Seluruh UI dibangun dengan Jetpack Compose. Setiap screen menerima ViewModel sebagai parameter dan hanya menampilkan data dari `StateFlow`, serta meneruskan aksi pengguna (klik, input) ke ViewModel.
 - **ViewModel**: `MemberViewModel` mengelola state profil, riwayat transaksi, autentikasi, dan sesi. `OrderViewModel` mengelola keranjang belanja, pengiriman pesanan, dan polling status pesanan.
 
@@ -486,15 +484,15 @@ Alur kerja MVVM pada aplikasi ini:
 
 ### Room Database (Offline-First)
 
-- `@Entity`: Anotasi Room yang menjadikan data class sebagai tabel database. `Member` dan `Transaction` sekaligus merupakan `@Serializable` untuk Retrofit — satu model digunakan di dua lapisan.
+- `@Entity`: Anotasi Room yang menjadikan data class sebagai tabel database. `Member` dan `Transaction` sekaligus merupakan `@Serializable` untuk Retrofit satu model digunakan di dua lapisan.
 - `@Dao` (Data Access Object): Interface yang mendefinisikan query database. Fungsi bertype `Flow<T>` untuk query baca agar Room otomatis memancarkan nilai baru saat data berubah, dan `suspend fun` untuk operasi tulis.
-- `OnConflictStrategy.REPLACE`: Saat insert member atau transaksi yang sudah ada (berdasarkan primary key), data lama diganti dengan data baru — digunakan untuk update cache setelah sync API.
+- `OnConflictStrategy.REPLACE`: Saat insert member atau transaksi yang sudah ada (berdasarkan primary key), data lama diganti dengan data baru digunakan untuk update cache setelah sync API.
 - `getMemberProfile()` di Repository **hanya membaca dari Room**, bukan dari API. Ini disengaja agar UI tidak terhambat oleh kondisi jaringan. API diakses secara terpisah melalui `syncMemberData()`.
 
 ### SessionManager (DataStore Preferences)
 
 - `DataStore<Preferences>` digunakan sebagai pengganti SharedPreferences untuk menyimpan `memberId`, `authToken`, dan `isFirstLaunch` secara asinkron dan type-safe.
-- `isFirstLaunch` bernilai `true` hanya jika kunci `IS_FIRST_LAUNCH` belum pernah di-set di DataStore (artinya pengguna benar-benar baru). Saat register atau login berhasil, kunci ini di-set ke `"false"` dan tidak pernah dihapus saat logout — agar pengguna yang sudah pernah register diarahkan ke LoginScreen, bukan RegisterScreen.
+- `isFirstLaunch` bernilai `true` hanya jika kunci `IS_FIRST_LAUNCH` belum pernah di-set di DataStore (artinya pengguna benar-benar baru). Saat register atau login berhasil, kunci ini di-set ke `"false"` dan tidak pernah dihapus saat logout agar pengguna yang sudah pernah register diarahkan ke LoginScreen, bukan RegisterScreen.
 - `authToken` hanya ada di DataStore selama sesi aktif. Saat logout atau token expired (401), token dihapus dan Room dibersihkan.
 
 ### Retrofit & Network Layer
@@ -502,22 +500,22 @@ Alur kerja MVVM pada aplikasi ini:
 - `interface TeaHouseApiService`: Mendefinisikan semua endpoint REST API menggunakan anotasi Retrofit (`@GET`, `@POST`, `@PATCH`). Setiap fungsi bersifat `suspend` agar dapat dijalankan dalam coroutine.
 - `@Header("Authorization")`: Token Bearer disertakan di setiap request yang memerlukan autentikasi. Token diambil dari `SessionManager` melalui `bearerToken()` di Repository.
 - `kotlinx.serialization` digunakan sebagai converter, sehingga `@SerialName` digunakan untuk memetakan nama field JSON ke nama property Kotlin yang berbeda (contoh: `"orderId"` dari API -> `orderId` di `Transaction`).
-- `authenticatedCall { }`: Wrapper di Repository yang menangkap `HttpException` dengan kode 401 — sesi langsung dihapus dan event `sessionExpiredEvent` dipancarkan ke UI untuk navigasi paksa ke LoginScreen.
+- `authenticatedCall { }`: Wrapper di Repository yang menangkap `HttpException` dengan kode 401 sesi langsung dihapus dan event `sessionExpiredEvent` dipancarkan ke UI untuk navigasi paksa ke LoginScreen.
 
 ### Kotlin Coroutines & Flow
 
 - `MutableStateFlow<T>`: Digunakan di ViewModel untuk menyimpan state UI yang dapat diobservasi. Memancarkan nilai terbaru ke semua kolektor aktif saat state berubah.
 - `flatMapLatest { }`: Digunakan di `MemberViewModel` untuk mengubah `_currentMemberId` Flow menjadi `memberProfile` dan `transactionHistory`. Saat `memberId` berubah (misalnya login akun lain), flow lama otomatis dibatalkan dan flow baru dari Room aktif.
 - `stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), ...)`: Mengonversi Flow biasa menjadi `StateFlow` yang terikat pada lifecycle ViewModel. Flow berhenti mengumpulkan data 5 detik setelah tidak ada subscriber (hemat resource saat app di background).
-- `SharedFlow` untuk `sessionExpiredEvent`: Digunakan sebagai one-shot event (bukan state) — dipancarkan sekali saat token expired, dikonsumsi oleh UI untuk navigasi ke LoginScreen.
-- Polling pesanan menggunakan `while(true) { delay(3000); ... }` dalam `viewModelScope.launch` — otomatis dibatalkan saat `pollingJob?.cancel()` dipanggil atau ViewModel dihancurkan.
+- `SharedFlow` untuk `sessionExpiredEvent`: Digunakan sebagai one-shot event (bukan state) dipancarkan sekali saat token expired, dikonsumsi oleh UI untuk navigasi ke LoginScreen.
+- Polling pesanan menggunakan `while(true) { delay(3000); ... }` dalam `viewModelScope.launch` otomatis dibatalkan saat `pollingJob?.cancel()` dipanggil atau ViewModel dihancurkan.
 
 ### Jetpack Compose
 
 - `collectAsState()`: Mengubah `StateFlow` dari ViewModel menjadi Compose State sehingga UI otomatis recompose saat data berubah.
 - `LazyColumn` + `stickyHeader { }`: Digunakan di HomeScreen untuk tab kategori "Minuman" / "Makanan" yang tetap terlihat di atas layar saat pengguna scroll ke bawah.
 - `rememberLazyListState()` + `animateScrollToItem()`: Memungkinkan scroll otomatis ke posisi tertentu dalam LazyColumn saat tab kategori ditekan.
-- `rememberCoroutineScope()`: Membuat CoroutineScope yang terikat pada lifecycle Composable — digunakan untuk memanggil `animateScrollToItem()` (fungsi suspend) dari dalam event handler klik.
+- `rememberCoroutineScope()`: Membuat CoroutineScope yang terikat pada lifecycle Composable digunakan untuk memanggil `animateScrollToItem()` (fungsi suspend) dari dalam event handler klik.
 - `NavigationBar` + `NavigationBarItem`: Komponen Material 3 untuk bottom navigation bar. Visibilitas dikendalikan oleh `currentRoute` dari `navController.currentBackStackEntryAsState()`.
 
 ### Navigasi (Navigation Compose)
@@ -525,21 +523,5 @@ Alur kerja MVVM pada aplikasi ini:
 - `rememberNavController()`: Membuat instance `NavController` yang mengatur perpindahan antar layar.
 - `startDestination` ditentukan secara dinamis: `"register"` jika pertama kali buka app, `"home"` jika sudah ada sesi tersimpan, `"login"` jika pernah register tapi belum login.
 - `launchSingleTop = true`: Mencegah duplikasi layar di back stack saat tab bottom navigation ditekan berkali-kali pada layar yang sama.
-- `popUpTo("home") { inclusive = false }`: Memastikan back stack tidak menumpuk saat berpindah antar tab — back stack selalu dibersihkan kembali ke "home" sebelum navigate ke tujuan baru.
+- `popUpTo("home") { inclusive = false }`: Memastikan back stack tidak menumpuk saat berpindah antar tab back stack selalu dibersihkan kembali ke "home" sebelum navigate ke tujuan baru.
 - `composable("order_status/{orderId}")`: Argumen `orderId` diteruskan lewat route string dan diambil di dalam composable melalui `navBackStackEntry.arguments`.
-
-## Simulasi Tampilan
-
-| Layar | Kondisi | Output |
-|-------|---------|--------|
-| Register | Pertama kali buka app | Form nama, email, nomor HP, password |
-| Login | Sudah pernah register / logout | Form nomor HP dan password dengan validasi |
-| Home — Loading | Menu sedang diambil dari API | `CircularProgressIndicator` di area menu |
-| Home — Berhasil | Menu berhasil dimuat | `MembershipCard` + tab "Minuman"/"Makanan" + grid 2 kolom |
-| Home — Keranjang | Ada item dipilih | Bottom bar muncul menampilkan jumlah item, total harga, tombol "Pesan Sekarang" |
-| Order Status — PENDING | Pesanan baru dikirim | Status "Menunggu konfirmasi", tombol "Batalkan Pesanan" |
-| Order Status — PROCESSING | Pesanan sedang dibuat | Status "Sedang diproses", polling berjalan tiap 3 detik |
-| Order Status — RECEIVED | Pesanan selesai | Status "Pesanan Selesai", poin diperbarui, tombol "Lihat Poin" |
-| Riwayat | Ada transaksi | Daftar transaksi dengan poin; tap item -> popup detail pesanan (menu apa saja) |
-| Akun | Sudah login | Avatar, nama, tier badge berwarna, info email/HP/poin, tombol "Keluar" |
-| Session Expired | Token 401 dari server | Navigasi paksa ke LoginScreen dengan pesan "Sesi berakhir" |
